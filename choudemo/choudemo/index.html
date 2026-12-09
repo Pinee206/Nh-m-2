@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sổ thu chi hồng</title>
+  <!-- Font chữ (có font dự phòng nếu không có mạng) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Liên kết file CSS riêng -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+ 
+  <section id="home" class="login">
+    <div class="card login-card home-card">
+      <h1>Sổ thu chi</h1>
+      <p class="muted">Ghi chép nhỏ xinh, tiết kiệm thật nhanh </p>
+      <ul class="features">
+        <li>Thu chi</li><li>Danh mục</li><li>Ngân sách</li>
+      </ul>
+      <button class="btn" id="go-login" type="button">Đăng nhập</button>
+      <button class="btn ghost" id="exit" type="button">Thoát web</button>
+    </div>
+  </section>
+
+ 
+  <section id="bye" class="login" hidden>
+    <div class="card login-card home-card">
+      <h1>Tạm biệt nha</h1>
+      <p class="muted">Bạn có thể đóng tab này. Hẹn gặp lại </p>
+      <button class="btn" id="again" type="button">Về trang chủ</button>
+    </div>
+  </section>
+
+ 
+  <section id="login" class="login" hidden>
+    <form id="login-form" class="card login-card" novalidate>
+      <h1>Đăng nhập</h1>
+      <p class="muted">Đăng nhập để xem dữ liệu của riêng bạn.</p>
+      <label>Tên đăng nhập <input id="l-user" autocomplete="username"></label>
+      <label>Mật khẩu <input id="l-pass" type="password" autocomplete="current-password"></label>
+      <p id="l-err" class="err" role="alert"></p>
+      <button class="btn" type="submit">Đăng nhập</button>
+      <button class="btn ghost" id="back-home" type="button">Về trang chủ</button>
+      <p class="muted small">Tài khoản thử: <b>Chou</b> / <b>123456</b>hoặc <b>Chou~Chou</b> / <b>123456</b></p>
+    </form>
+  </section>
+
+  
+  <main id="app" class="app" hidden>
+    <header class="top">
+      <h1>Sổ thu chi</h1>
+      <div><span id="hello"></span> <button id="logout" class="btn ghost">Đăng xuất</button></div>
+    </header>
+
+    <!-- Tổng quan: số dư, thu nhập, chi tiêu (tự tính lại) -->
+    <section class="stats">
+      <div class="card stat main"><span>Số dư</span><b id="s-bal"></b></div>
+      <div class="card stat"><span>Tổng thu nhập</span><b id="s-in" class="pos"></b></div>
+      <div class="card stat"><span>Tổng chi tiêu</span><b id="s-out" class="neg"></b></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab on" data-tab="tx">Giao dịch</button>
+      <button class="tab" data-tab="cat">Danh mục</button>
+      <button class="tab" data-tab="bud">Ngân sách tháng</button>
+    </nav>
+
+    <!-- ----- TAB GIAO DỊCH ----- -->
+    <section id="tab-tx" class="panel">
+      <form id="tx-form" class="card form" novalidate>
+        <h2 id="tx-title">Thêm giao dịch</h2>
+        <div class="grid">
+          <label>Số tiền (₫) <input id="f-amount" type="number" inputmode="numeric" min="0"><small class="err" data-err="amount"></small></label>
+          <label>Loại giao dịch
+            <select id="f-type"><option value="expense">Chi tiêu</option><option value="income">Thu nhập</option></select>
+          </label>
+          <label>Danh mục <select id="f-cat"></select><small class="err" data-err="cat"></small></label>
+          <label>Ngày <input id="f-date" type="date"><small class="err" data-err="date"></small></label>
+          <label class="wide">Ghi chú <input id="f-note" maxlength="100" placeholder="Ví dụ: trà sữa với bạn"><small class="err" data-err="note"></small></label>
+        </div>
+        <div class="row">
+          <button class="btn" id="tx-save" type="submit">Thêm giao dịch</button>
+          <button class="btn ghost" id="tx-cancel" type="button" hidden>Hủy sửa</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <h2>Danh sách giao dịch</h2>
+        <!-- Tìm kiếm, lọc, sắp xếp -->
+        <div class="filters">
+          <input id="q" placeholder="Tìm theo ghi chú hoặc danh mục">
+          <select id="q-type"><option value="">Mọi loại</option><option value="income">Thu nhập</option><option value="expense">Chi tiêu</option></select>
+          <select id="q-cat"></select>
+          <label class="inline">Từ <input id="q-from" type="date"></label>
+          <label class="inline">Đến <input id="q-to" type="date"></label>
+          <select id="q-sort">
+            <option value="dd">Mới nhất trước</option><option value="da">Cũ nhất trước</option>
+            <option value="ad">Số tiền giảm dần</option><option value="aa">Số tiền tăng dần</option>
+          </select>
+        </div>
+        <ul id="tx-list" class="list"></ul>
+        <div class="pager"><button class="btn ghost" id="prev">‹ Trước</button><span id="pg"></span><button class="btn ghost" id="next">Sau ›</button></div>
+      </div>
+    </section>
+
+    <!-- ----- TAB DANH MỤC ----- -->
+    <section id="tab-cat" class="panel" hidden>
+      <form id="cat-form" class="card form" novalidate>
+        <h2 id="cat-title">Thêm danh mục</h2>
+        <div class="grid">
+          <label>Tên danh mục <input id="c-name" maxlength="20"><small class="err" data-err="cname"></small></label>
+          <label>Màu sắc <input id="c-color" type="color" value="#ec4899"></label>
+        </div>
+        <div class="row">
+          <button class="btn" id="cat-save" type="submit">Thêm danh mục</button>
+          <button class="btn ghost" id="cat-cancel" type="button" hidden>Hủy sửa</button>
+        </div>
+      </form>
+      <div class="card"><ul id="cat-list" class="list"></ul></div>
+    </section>
+
+    <!-- ----- TAB NGÂN SÁCH ----- -->
+    <section id="tab-bud" class="panel" hidden>
+      <div class="card">
+        <h2 id="bud-title">Ngân sách tháng này</h2>
+        <p class="muted small">Thanh tiến trình: hồng/xanh là an toàn, vàng là sắp chạm ngưỡng (từ 70%), đỏ là vượt ngân sách.</p>
+        <ul id="bud-list" class="list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <!-- Mã xử lý (có dữ liệu mẫu bên trong) -->
+  <script src="script.js"></script>
+</body>
+</html>
